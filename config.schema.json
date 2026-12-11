@@ -1,0 +1,123 @@
+{
+  "pluginAlias": "MorentoPurifier",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Local control of Morento HY4866-WF air purifiers over your home network. You need each purifier's Tuya **device ID** and **local key**; see the README for how to get them.",
+  "footerDisplay": "The purifier must be on the same network as Homebridge. Give it a fixed IP address (DHCP reservation) in your router.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "devices": {
+        "title": "Purifiers",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "default": "Air Purifier",
+              "required": true
+            },
+            "id": {
+              "title": "Device ID",
+              "type": "string",
+              "required": true,
+              "minLength": 20,
+              "description": "Tuya device ID (shown as \"Virtual ID\" in Smart Life: device \u2192 \u270e \u2192 Device Information)."
+            },
+            "key": {
+              "title": "Local Key",
+              "type": "string",
+              "required": true,
+              "minLength": 16,
+              "maxLength": 16,
+              "description": "16-character Tuya local key. See the README for how to obtain it."
+            },
+            "ip": {
+              "title": "IP Address",
+              "type": "string",
+              "format": "ipv4",
+              "required": true,
+              "placeholder": "192.168.1.50",
+              "description": "The purifier's address on your home network (not the IP shown in the Smart Life app)."
+            },
+            "version": {
+              "title": "Tuya Protocol Version",
+              "type": "string",
+              "default": "3.4",
+              "oneOf": [
+                {
+                  "title": "3.3",
+                  "enum": [
+                    "3.3"
+                  ]
+                },
+                {
+                  "title": "3.4 (HY4866-WF)",
+                  "enum": [
+                    "3.4"
+                  ]
+                },
+                {
+                  "title": "3.5",
+                  "enum": [
+                    "3.5"
+                  ]
+                }
+              ]
+            },
+            "filterAlertPercent": {
+              "title": "Filter Alert (%)",
+              "type": "integer",
+              "default": 10,
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Show a \"replace filter\" alert in Apple Home at or below this filter life."
+            },
+            "sleepSwitch": {
+              "title": "Show Sleep Mode toggle",
+              "type": "boolean",
+              "default": true,
+              "description": "Adds a Sleep Mode toggle inside the purifier in Apple Home."
+            },
+            "childLockSwitch": {
+              "title": "Show Child Lock toggle",
+              "type": "boolean",
+              "default": true,
+              "description": "Adds a Child Lock toggle inside the purifier in Apple Home."
+            }
+          }
+        }
+      }
+    }
+  },
+  "layout": [
+    {
+      "key": "devices",
+      "type": "array",
+      "orderable": false,
+      "buttonText": "Add Purifier",
+      "items": [
+        "devices[].name",
+        "devices[].id",
+        {
+          "key": "devices[].key",
+          "type": "password"
+        },
+        "devices[].ip",
+        {
+          "type": "fieldset",
+          "title": "Advanced",
+          "expandable": true,
+          "items": [
+            "devices[].sleepSwitch",
+            "devices[].childLockSwitch",
+            "devices[].version",
+            "devices[].filterAlertPercent"
+          ]
+        }
+      ]
+    }
+  ]
+}
