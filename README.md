@@ -40,13 +40,36 @@ Advanced options: `sleepSwitch` and `childLockSwitch` (both default `true`), `ve
 ## Getting the Local Key
 
 **Option A: Smart Life QR login (free, no developer account)**
-1. In Smart Life go to Me → ⚙ → Account and Security → User Code, and copy the code.
-2. On any computer run `pip install tuya-device-sharing-sdk`, then use its QR login (the same flow the Home Assistant Tuya integration uses) with your user code.
-3. Scan the QR code with the Smart Life app. The device list it returns has each device's `local_key`.
+
+This repo includes [`tools/get_local_key.py`](tools/get_local_key.py), which uses the same QR login as Home Assistant's Tuya integration.
+
+1. Get your user code: in the Smart Life app go to **Me → ⚙ (top right) → Account and Security → User Code** and copy it.
+2. On the Homebridge machine (or any computer with Python 3.9+), install the script's two dependencies:
+   ```sh
+   python3 -m venv ~/tuya-key
+   ~/tuya-key/bin/pip install tuya-device-sharing-sdk qrcode
+   curl -fsSLo ~/tuya-key/get_local_key.py https://raw.githubusercontent.com/aRamadi/homebridge-morento-purifier/main/tools/get_local_key.py
+   ```
+3. Run it with your user code:
+   ```sh
+   ~/tuya-key/bin/python ~/tuya-key/get_local_key.py YOUR_USER_CODE
+   ```
+   A QR code appears in the terminal. Make the window big enough to show all of it.
+4. In Smart Life, on the **Home** tab tap **+** (or the scan icon) in the top right, scan the code and tap **Confirm login**. You have 5 minutes. Scan from a different screen than the phone you're using.
+5. The script lists every device in your account with its `id` and `local key`. Copy the purifier's values into the plugin settings and restart Homebridge.
+
+To have the script write the key into Homebridge for you, run it with `sudo` and `--update-config`. It updates every MorentoPurifier device whose `id` matches, backs up `config.json` first, and then you restart Homebridge:
+```sh
+sudo ~/tuya-key/bin/python ~/tuya-key/get_local_key.py YOUR_USER_CODE --update-config
+sudo systemctl restart homebridge
+```
+Other options: `--mask` hides most of each key in the output, `--config PATH` points at a different `config.json`, and `--png FILE` also saves the QR code as an image (needs `pip install pypng`).
+
+The login only lasts for that run; nothing is saved. When you're done you can delete it with `rm -rf ~/tuya-key`.
 
 **Option B: Tuya IoT Platform**: link your Smart Life account to a cloud project and run `python -m tinytuya wizard`. Note that the free IoT Core trial expires.
 
-Keep your local key private. It changes if you remove the purifier from the app and re-pair it.
+Keep your local key private. It changes if you remove the purifier from the app and re-pair it. When that happens the log shows `Could not connect (read ECONNRESET)` every minute; run the script again to get the new key.
 
 ## Tuya data points (HY4866-WF)
 
