@@ -35,7 +35,7 @@ Install the plugin and configure it from the Homebridge UI. For each purifier yo
 }
 ```
 
-Advanced options: `sleepSwitch` and `childLockSwitch` (both default `true`), `version` (Tuya protocol, default `3.4`) and `filterAlertPercent` (default `10`).
+Advanced options: `sleepSwitch` and `childLockSwitch` (both default `true`), `version` (Tuya protocol, default `3.4`) and `filterAlertPercent` (default `10`). Turning `childLockSwitch` off also hides the built-in "Lock Physical Controls".
 
 ## Getting the Local Key
 

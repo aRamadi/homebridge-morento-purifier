@@ -178,8 +178,10 @@ class Purifier {
     p.updateCharacteristic(C.TargetAirPurifierState,
       this.dps[DP.MODE] === 'auto' ? C.TargetAirPurifierState.AUTO : C.TargetAirPurifierState.MANUAL);
     p.updateCharacteristic(C.RotationSpeed, this.isOn ? (SPEEDS.indexOf(this.lastManual) + 1) * STEP : 0);
-    p.updateCharacteristic(C.LockPhysicalControls, this.dps[DP.LOCK] ? 1 : 0);
-    if (this.lockService) this.lockService.updateCharacteristic(C.On, !!this.dps[DP.LOCK]);
+    if (this.lockService) {
+      p.updateCharacteristic(C.LockPhysicalControls, this.dps[DP.LOCK] ? 1 : 0);
+      this.lockService.updateCharacteristic(C.On, !!this.dps[DP.LOCK]);
+    }
     if (this.sleepService) this.sleepService.updateCharacteristic(C.On, this.isOn && this.dps[DP.MODE] === 'sleep');
 
     const pm = this.dps[DP.PM25];
@@ -247,8 +249,13 @@ class Purifier {
         await this.setDps(data);
       });
 
-    p.getCharacteristic(C.LockPhysicalControls)
-      .onSet(async (v) => { await this.setDps({ [DP.LOCK]: v === 1 }); });
+    // The purifier also has a built-in child lock control, so hide both when it's turned off
+    if (this.showLockSwitch) {
+      p.getCharacteristic(C.LockPhysicalControls)
+        .onSet(async (v) => { await this.setDps({ [DP.LOCK]: v === 1 }); });
+    } else if (p.testCharacteristic(C.LockPhysicalControls)) {
+      p.removeCharacteristic(p.getCharacteristic(C.LockPhysicalControls));
+    }
 
     // Extra toggles, linked to the purifier so Apple Home groups them in its tile
     this.sleepService = this.linkedSwitch(acc, p, 'sleep', 'Sleep Mode', this.showSleepSwitch,

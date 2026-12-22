@@ -99,22 +99,27 @@
       "orderable": false,
       "buttonText": "Add Purifier",
       "items": [
-        "devices[].name",
-        "devices[].id",
         {
-          "key": "devices[].key",
-          "type": "password"
-        },
-        "devices[].ip",
-        {
-          "type": "fieldset",
-          "title": "Advanced",
-          "expandable": true,
+          "type": "div",
           "items": [
-            "devices[].sleepSwitch",
-            "devices[].childLockSwitch",
-            "devices[].version",
-            "devices[].filterAlertPercent"
+            "devices[].name",
+            "devices[].id",
+            {
+              "key": "devices[].key",
+              "type": "password"
+            },
+            "devices[].ip",
+            {
+              "type": "fieldset",
+              "title": "Advanced",
+              "expandable": true,
+              "items": [
+                "devices[].sleepSwitch",
+                "devices[].childLockSwitch",
+                "devices[].version",
+                "devices[].filterAlertPercent"
+              ]
+            }
           ]
         }
       ]
