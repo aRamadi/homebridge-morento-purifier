@@ -1,5 +1,7 @@
 # homebridge-morento-purifier
 
+[![certified-by-homebridge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/homebridge-morento-purifier.json&style=for-the-badge&logo=homebridge&logoColor=white)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
+
 A Homebridge plugin for the **Morento HY4866-WF** Wi-Fi air purifier (a Tuya device). It works over your local network, so it needs no cloud and no Tuya IoT subscription.
 
 Developed by **aRamadi**.
