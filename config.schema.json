@@ -7,6 +7,11 @@
   "schema": {
     "type": "object",
     "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "MorentoPurifier"
+      },
       "devices": {
         "title": "Purifiers",
         "type": "array",
@@ -16,20 +21,17 @@
             "name": {
               "title": "Name",
               "type": "string",
-              "default": "Air Purifier",
-              "required": true
+              "default": "Air Purifier"
             },
             "id": {
               "title": "Device ID",
               "type": "string",
-              "required": true,
               "minLength": 20,
               "description": "Tuya device ID (shown as \"Virtual ID\" in Smart Life: device \u2192 \u270e \u2192 Device Information)."
             },
             "key": {
               "title": "Local Key",
               "type": "string",
-              "required": true,
               "minLength": 16,
               "maxLength": 16,
               "description": "16-character Tuya local key. See the README for how to obtain it."
@@ -38,7 +40,6 @@
               "title": "IP Address",
               "type": "string",
               "format": "ipv4",
-              "required": true,
               "placeholder": "192.168.1.50",
               "description": "The purifier's address on your home network (not the IP shown in the Smart Life app)."
             },
@@ -87,7 +88,13 @@
               "default": true,
               "description": "Adds a Child Lock toggle inside the purifier in Apple Home."
             }
-          }
+          },
+          "required": [
+            "name",
+            "id",
+            "key",
+            "ip"
+          ]
         }
       }
     }

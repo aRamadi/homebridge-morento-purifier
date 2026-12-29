@@ -42,14 +42,15 @@ class MorentoPlatform {
     const devices = Array.isArray(this.config.devices) ? this.config.devices : [];
     const wanted = new Set();
 
-    for (const dev of devices) {
-      const missing = ['name', 'id', 'key', 'ip'].filter((k) => !dev[k]);
+    for (const entry of devices) {
+      const dev = entry && typeof entry === 'object' ? entry : {};
+      const uuid = typeof dev.id === 'string' && dev.id.trim() ? this.api.hap.uuid.generate(`${PLUGIN_NAME}:${dev.id}`) : null;
+      if (uuid) wanted.add(uuid); // keep its room and automations, even if another setting is wrong
+      const missing = ['name', 'id', 'key', 'ip'].filter((k) => typeof dev[k] !== 'string' || !dev[k].trim());
       if (missing.length) {
-        this.log.error(`Skipping a purifier: missing ${missing.join(', ')} in the plugin settings.`);
+        this.log.error(`Skipping a purifier: missing or wrong ${missing.join(', ')} in the plugin settings.`);
         continue;
       }
-      const uuid = this.api.hap.uuid.generate(`${PLUGIN_NAME}:${dev.id}`);
-      wanted.add(uuid);
       let accessory = this.cached.get(uuid);
       if (!accessory) {
         accessory = new this.api.platformAccessory(dev.name, uuid);
@@ -57,7 +58,12 @@ class MorentoPlatform {
         this.log.info(`Added purifier: ${dev.name}`);
       }
       accessory.context.deviceId = dev.id;
-      this.purifiers.push(new Purifier(this, accessory, dev));
+      // A mistyped key or ID must not stop Homebridge. The accessory stays, so its room is kept.
+      try {
+        this.purifiers.push(new Purifier(this, accessory, dev));
+      } catch (e) {
+        this.log.error(`[${dev.name}] Could not start: ${e.message} Check its Device ID and 16-character Local Key in the plugin settings.`);
+      }
     }
 
     const stale = [...this.cached.values()].filter((a) => !wanted.has(a.UUID));
@@ -146,7 +152,12 @@ class Purifier {
   async setDps(data) {
     this.requireConn();
     this.log.debug('Set', data);
-    await this.device.set({ multiple: true, data });
+    try {
+      await this.device.set({ multiple: true, data });
+    } catch (e) {
+      this.log.warn(`Command failed (${e.message})`);
+      throw new this.hap.HapStatusError(this.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+    }
     this.applyDps(data);
   }
 
